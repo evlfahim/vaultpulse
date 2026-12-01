@@ -29,7 +29,7 @@ Core logic lives in src/core (pure TS, zero Obsidian imports). Obsidian plugin w
 
 ## Steps
 - [x] 1. Scaffold project: npm init, install typescript, vitest, tsx, esbuild; add tsconfig and vitest config
-- [ ] 2. Write core types (Note, Link, Issue, TidyAction, VaultReport) and a sample fixture vault under test/fixtures
+- [x] 2. Write core types (Note, Link, Issue, TidyAction, VaultReport) and a sample fixture vault under test/fixtures
 - [ ] 3. Implement scanner: read markdown files, extract links, frontmatter, headings, mtime; unit test with fixtures
 - [ ] 4. Implement issue detectors (broken links, orphans, stale notes, missing frontmatter, long notes, dump pages, unsourced claims) with unit tests
 - [ ] 5. Implement health score + severity breakdown + category scores; unit test scoring math
