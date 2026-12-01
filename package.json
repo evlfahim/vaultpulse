@@ -8,7 +8,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "dev": "tsx src/cli/main.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "scan": "tsx src/cli/main.ts scan"
   },
   "keywords": [],
   "author": "",
@@ -20,5 +21,8 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
-  "type": "module"
+  "type": "module",
+  "bin": {
+    "vaultpulse": "src/cli/main.ts"
+  }
 }
