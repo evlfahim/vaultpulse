@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VaultPulse</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>VaultPulse</h1>
+  <div class="meta"><span id="vault-path"></span><span id="scanned-at"></span></div>
+  <button id="refresh">Refresh &amp; record trend</button>
+</header>
+<main>
+  <section class="card score-card">
+    <div class="score-num" id="score">–</div>
+    <div class="score-label">health score</div>
+    <div class="severity-row" id="severity-row"></div>
+    <div class="trend">
+      <div class="trend-head"><span>Trend</span><span id="trend-delta"></span></div>
+      <svg id="sparkline" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Category scores</h2>
+    <div id="categories"></div>
+  </section>
+  <section class="card">
+    <h2>Tidy queue <span id="queue-count" class="muted"></span></h2>
+    <ul id="queue"></ul>
+  </section>
+  <section class="card">
+    <h2>Issues <span id="issue-count" class="muted"></span></h2>
+    <ul id="issues"></ul>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

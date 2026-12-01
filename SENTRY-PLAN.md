@@ -37,7 +37,7 @@ Core logic lives in src/core (pure TS, zero Obsidian imports). Obsidian plugin w
 - [x] 7. Implement incremental scan: track file mtimes, re-scan only changed notes; unit test
 - [x] 8. Implement trend store: append score history to local JSON; unit test
 - [x] 9. Build CLI: `vaultpulse scan <vault>` prints score, issues, and tidy queue; add smoke test
-- [ ] 10. Build local web dashboard: static page + tiny Node server serving report JSON; verify with curl
+- [x] 10. Build local web dashboard: static page + tiny Node server serving report JSON; verify with curl
 - [ ] 11. Add export command: write tidy queue as markdown checklist into vault
 - [ ] 12. Add watch mode: re-scan on file change and refresh dashboard
 - [ ] 13. Write README: how to run CLI/dashboard, how to turn it into an Obsidian plugin, architecture diagram

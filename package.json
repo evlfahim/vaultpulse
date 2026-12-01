@@ -9,7 +9,8 @@
     "test:watch": "vitest",
     "dev": "tsx src/cli/main.ts",
     "typecheck": "tsc --noEmit",
-    "scan": "tsx src/cli/main.ts scan"
+    "scan": "tsx src/cli/main.ts scan",
+    "serve": "tsx src/web/server.ts"
   },
   "keywords": [],
   "author": "",

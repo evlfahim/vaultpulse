@@ -1,0 +1,117 @@
+#!/usr/bin/env tsx
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildReport } from '../cli/main';
+import { loadTrend, appendTrend, trendSummary } from '../core/trend';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+};
+
+export interface ServeOptions {
+  vaultPath: string;
+  port?: number;
+  statePath?: string;
+  trendPath?: string;
+}
+
+export function createServer(opts: ServeOptions): http.Server {
+  const vaultPath = path.resolve(opts.vaultPath);
+  const statePath = opts.statePath ?? path.join(vaultPath, '.vaultpulse', 'done.json');
+  const trendPath = opts.trendPath ?? path.join(vaultPath, '.vaultpulse', 'trend.json');
+
+  async function report() {
+    const r = await buildReport(vaultPath, statePath);
+    return r;
+  }
+
+  const server = http.createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url ?? '/', 'http://localhost');
+      const p = url.pathname;
+
+      if (p === '/api/report' && req.method === 'GET') {
+        const r = await report();
+        const trend = loadTrend(trendPath);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ...r, trend: trendSummary(trend), trendEntries: trend }));
+        return;
+      }
+      if (p === '/api/refresh' && req.method === 'POST') {
+        const r = await report();
+        const trend = appendTrend(trendPath, {
+          timestamp: r.scannedAt,
+          score: r.score,
+          noteCount: r.noteCount,
+          issueCount: r.issues.length,
+        });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ...r, trend: trendSummary(trend), trendEntries: trend }));
+        return;
+      }
+      if (p === '/api/toggle' && req.method === 'POST') {
+        const body = await readBody(req);
+        const { id, done } = JSON.parse(body || '{}');
+        if (typeof id !== 'string') { res.writeHead(400); res.end('{"error":"id required"}'); return; }
+        const { toggleActionDone } = await import('../core/tidy');
+        toggleActionDone(statePath, id);
+        const r = await report();
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(r));
+        return;
+      }
+      if (p === '/' || p === '/index.html') {
+        const html = await readFile(path.join(PUBLIC_DIR, 'index.html'));
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(html);
+        return;
+      }
+      const file = path.join(PUBLIC_DIR, p.replace(/^\/+/, ''));
+      if (!file.startsWith(PUBLIC_DIR)) { res.writeHead(403); res.end(); return; }
+      try {
+        const data = await readFile(file);
+        res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] ?? 'application/octet-stream' });
+        res.end(data);
+      } catch {
+        res.writeHead(404); res.end('Not found');
+      }
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: String(err) }));
+    }
+  });
+  return server;
+}
+
+function readBody(req: http.IncomingMessage): Promise<string> {
+  return new Promise((resolve) => {
+    let data = '';
+    req.on('data', c => (data += c));
+    req.on('end', () => resolve(data));
+  });
+}
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const vault = args.find(a => !a.startsWith('--'));
+  if (!vault) { console.error('Usage: vaultpulse serve <vault> [--port N]'); process.exit(2); }
+  const portIdx = args.indexOf('--port');
+  const port = portIdx >= 0 ? Number(args[portIdx + 1]) : 4173;
+  const server = createServer({ vaultPath: vault, port });
+  server.listen(port, () => {
+    console.log(`VaultPulse dashboard — ${path.resolve(vault)}`);
+    console.log(`Serving on http://localhost:${port}`);
+  });
+}
+
+const isMain = process.argv[1] && import.meta.url === new URL(`file://${path.resolve(process.argv[1])}`).href;
+if (isMain) main().catch(err => { console.error(err); process.exit(1); });
