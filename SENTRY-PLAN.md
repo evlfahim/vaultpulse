@@ -28,7 +28,7 @@ TypeScript + Node (tsx/vitest), core engine separate from UI; local web dashboar
 Core logic lives in src/core (pure TS, zero Obsidian imports). Obsidian plugin wraps it: plugin main.ts imports the engine, scans via vault API, renders the tidy queue in a sidebar/ribbon view and a command palette action 'VaultPulse: Tidy queue'. Same engine powers the CLI and web dashboard.
 
 ## Steps
-- [ ] 1. Scaffold project: npm init, install typescript, vitest, tsx, esbuild; add tsconfig and vitest config
+- [x] 1. Scaffold project: npm init, install typescript, vitest, tsx, esbuild; add tsconfig and vitest config
 - [ ] 2. Write core types (Note, Link, Issue, TidyAction, VaultReport) and a sample fixture vault under test/fixtures
 - [ ] 3. Implement scanner: read markdown files, extract links, frontmatter, headings, mtime; unit test with fixtures
 - [ ] 4. Implement issue detectors (broken links, orphans, stale notes, missing frontmatter, long notes, dump pages, unsourced claims) with unit tests

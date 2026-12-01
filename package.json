@@ -1,0 +1,24 @@
+{
+  "name": "vaultpulse",
+  "version": "1.0.0",
+  "description": "Local-first vault health pulse: graph, stale links and unreviewed notes into a one-click tidy queue",
+  "main": "dist/core/index.js",
+  "scripts": {
+    "build": "esbuild src/core/index.ts --bundle --platform=node --format=esm --outfile=dist/core/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "tsx src/cli/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}
