@@ -122,9 +122,27 @@ async function main(): Promise<void> {
   if (!vault) { console.error('Usage: vaultpulse serve <vault> [--port N]'); process.exit(2); }
   const portIdx = args.indexOf('--port');
   const port = portIdx >= 0 ? Number(args[portIdx + 1]) : 4173;
+  const vaultAbs = path.resolve(vault);
+  try {
+    const st = await import('node:fs/promises').then(m => m.stat(vaultAbs));
+    if (!st.isDirectory()) throw new Error('not a directory');
+  } catch {
+    console.error(`Error: vault not found: ${vault}`);
+    console.error('Provide a path to an existing vault directory, e.g. `npm run serve -- ./my-vault`.');
+    process.exit(2);
+  }
   const server = createServer({ vaultPath: vault, port });
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`Error: port ${port} is already in use.`);
+      console.error(`Pick another port, e.g. \`npm run serve -- ${vault} --port ${port + 1}\`.`);
+      process.exit(2);
+    }
+    console.error(`Error: ${err.message}`);
+    process.exit(1);
+  });
   server.listen(port, () => {
-    console.log(`VaultPulse dashboard — ${path.resolve(vault)}`);
+    console.log(`VaultPulse dashboard — ${vaultAbs}`);
     console.log(`Serving on http://localhost:${port}`);
   });
 }

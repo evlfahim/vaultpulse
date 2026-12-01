@@ -1,5 +1,6 @@
 #!/usr/bin/env tsx
 import path from 'node:path';
+import { stat } from 'node:fs/promises';
 import { scanVault } from '../core/scanner';
 import { detectIssues } from '../core/detectors';
 import { healthScore, severityCounts, categoryScores } from '../core/score';
@@ -10,13 +11,17 @@ import type { VaultReport } from '../core/types';
 
 const SEVERITY_ORDER = ['critical', 'error', 'warning', 'info'] as const;
 
-function usage(): never {
-  console.error('Usage: vaultpulse <command> [args]');
-  console.error('Commands:');
-  console.error('  scan <vault> [--json] [--state <file>]   Scan a vault and print score, issues and tidy queue');
-  console.error('  export <vault> [--out <file>] [--state <file>]   Write tidy queue as markdown checklist into the vault');
-  console.error('  watch <vault>   Re-scan on file change and print a summary');
-  process.exit(2);
+function usage(exitCode = 2): never {
+  const out = exitCode === 0 ? console.log : console.error;
+  out('Usage: vaultpulse <command> [args]');
+  out('Commands:');
+  out('  scan <vault> [--json] [--state <file>]   Scan a vault and print score, issues and tidy queue');
+  out('  export <vault> [--out <file>] [--state <file>]   Write tidy queue as markdown checklist into the vault');
+  out('  watch <vault>   Re-scan on file change and print a summary');
+  out('');
+  out('Options:');
+  out('  -h, --help   Show this help and exit');
+  process.exit(exitCode);
 }
 
 export async function buildReport(vaultPath: string, statePath?: string): Promise<VaultReport> {
@@ -68,11 +73,21 @@ function printReport(report: VaultReport): void {
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const cmd = args[0];
-  if (!cmd || cmd === '--help' || cmd === '-h') usage();
+  if (cmd === '--help' || cmd === '-h') usage(0);
+  if (!cmd) usage();
   if (cmd !== 'scan' && cmd !== 'export' && cmd !== 'watch') usage();
   const rest = args.slice(1);
   const vault = rest.find(a => !a.startsWith('--'));
   if (!vault) usage();
+  const vaultAbs = path.resolve(vault);
+  try {
+    const st = await stat(vaultAbs);
+    if (!st.isDirectory()) throw new Error('not a directory');
+  } catch {
+    console.error(`Error: vault not found: ${vault}`);
+    console.error('Provide a path to an existing vault directory, e.g. `vaultpulse scan ./my-vault`.');
+    process.exit(2);
+  }
   const json = rest.includes('--json');
   const stateIdx = rest.indexOf('--state');
   const statePath = stateIdx >= 0 ? rest[stateIdx + 1] : undefined;
@@ -102,4 +117,7 @@ async function main(): Promise<void> {
 }
 
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${path.resolve(process.argv[1])}`).href;
-if (isMain) main().catch(err => { console.error(err); process.exit(1); });
+if (isMain) main().catch(err => {
+  console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+});
