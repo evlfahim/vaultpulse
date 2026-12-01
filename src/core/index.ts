@@ -6,3 +6,4 @@ export * from './score';
 export * from './tidy';
 export * from './incremental';
 export * from './trend';
+export * from './export';

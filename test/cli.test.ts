@@ -26,3 +26,19 @@ describe('CLI', () => {
     expect(Array.isArray(report.tidyQueue)).toBe(true);
   }, 30000);
 });
+
+describe('CLI export', () => {
+  it('export writes tidy queue markdown into vault', async () => {
+    const { mkdtempSync, rmSync, existsSync, readFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const dir = mkdtempSync(path.join(tmpdir(), 'vp-cli-export-'));
+    try {
+      const { stdout } = await exec('npx', ['tsx', 'src/cli/main.ts', 'export', fixture, '--out', path.join(dir, 'q.md')], { cwd: root });
+      expect(stdout).toContain('Wrote tidy queue');
+      const md = readFileSync(path.join(dir, 'q.md'), 'utf8');
+      expect(md).toContain('VaultPulse Tidy Queue');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30000);
+});

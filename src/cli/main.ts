@@ -4,6 +4,7 @@ import { scanVault } from '../core/scanner';
 import { detectIssues } from '../core/detectors';
 import { healthScore, severityCounts, categoryScores } from '../core/score';
 import { buildTidyQueue, loadDoneState } from '../core/tidy';
+import { exportTidyQueue } from '../core/export';
 import type { VaultReport } from '../core/types';
 
 const SEVERITY_ORDER = ['critical', 'error', 'warning', 'info'] as const;
@@ -12,6 +13,7 @@ function usage(): never {
   console.error('Usage: vaultpulse <command> [args]');
   console.error('Commands:');
   console.error('  scan <vault> [--json] [--state <file>]   Scan a vault and print score, issues and tidy queue');
+  console.error('  export <vault> [--out <file>] [--state <file>]   Write tidy queue as markdown checklist into the vault');
   process.exit(2);
 }
 
@@ -65,7 +67,7 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const cmd = args[0];
   if (!cmd || cmd === '--help' || cmd === '-h') usage();
-  if (cmd !== 'scan') usage();
+  if (cmd !== 'scan' && cmd !== 'export') usage();
   const rest = args.slice(1);
   const vault = rest.find(a => !a.startsWith('--'));
   if (!vault) usage();
@@ -73,6 +75,13 @@ async function main(): Promise<void> {
   const stateIdx = rest.indexOf('--state');
   const statePath = stateIdx >= 0 ? rest[stateIdx + 1] : undefined;
   const report = await buildReport(vault, statePath);
+  if (cmd === 'export') {
+    const outIdx = rest.indexOf('--out');
+    const outPath = outIdx >= 0 ? rest[outIdx + 1] : undefined;
+    const target = exportTidyQueue(report, outPath);
+    console.log(`Wrote tidy queue to ${target}`);
+    return;
+  }
   if (json) console.log(JSON.stringify(report, null, 2));
   else printReport(report);
 }
