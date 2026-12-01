@@ -107,20 +107,34 @@ export function detectIssues(notes: Note[], opts: ScanOptions = {}): Issue[] {
         message: `Dump page (${n.wordCount} words, no headings)`,
       });
     }
-    // unsourced claims: sentences with a period but no source/citation marker
+    // unsourced claims: flag individual sentences lacking a source/citation marker
+    const fmMatch = n.content.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/);
+    const fmLines = fmMatch ? fmMatch[0].split(/\r?\n/).length - 1 : 0;
     const body = n.content.replace(/^---[\s\S]*?---/, '');
-    const sentences = body.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 10);
-    for (const s of sentences) {
-      const hasSource = /(source:|src:|\[\d+\]|\(https?:\/\/|\[[^\]]+\]\()/i.test(s);
-      if (!hasSource && /[.!?]/.test(s)) {
-        issues.push({
-          id: `unsourced-claim:${n.path}:${Math.abs(hash(s))}`,
-          category: 'unsourced-claim',
-          severity: 'info',
-          notePath: n.path,
-          message: `Unsourced claim: "${s.trim().slice(0, 80)}"`,
-        });
-        break; // one per note
+    const bodyLines = body.split(/\r?\n/);
+    let inCode = false;
+    let flagged = 0;
+    for (let li = 0; li < bodyLines.length && flagged < 5; li++) {
+      const line = bodyLines[li];
+      if (/^\s*```/.test(line)) { inCode = !inCode; continue; }
+      if (inCode) continue;
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('>')) continue;
+      const sentences = trimmed.split(/(?<=[.!?])\s+/).filter(x => x.trim().length > 10);
+      for (const s of sentences) {
+        if (flagged >= 5) break;
+        const hasSource = /(source:|src:|\[\d+\]|\(https?:\/\/|\[[^\]]+\]\()/i.test(s);
+        if (!hasSource && /[.!?]/.test(s)) {
+          issues.push({
+            id: `unsourced-claim:${n.path}:${li + 1}:${Math.abs(hash(s))}`,
+            category: 'unsourced-claim',
+            severity: 'info',
+            notePath: n.path,
+            message: `Unsourced claim: "${s.trim().slice(0, 80)}"`,
+            line: li + 1 + fmLines,
+          });
+          flagged++;
+        }
       }
     }
   }

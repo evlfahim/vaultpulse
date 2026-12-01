@@ -69,3 +69,16 @@ describe('detectIssues', () => {
     expect(a).toEqual(b);
   });
 });
+
+describe('unsourced-claim sentence granularity', () => {
+  it('flags individual sentences, not whole note bodies', async () => {
+    const notes = await scanVault(FIXTURE);
+    const issues = detectIssues(notes, { now: new Date('2026-12-02') })
+      .filter(i => i.category === 'unsourced-claim' && i.notePath.endsWith('unsourced.md'));
+    expect(issues.length).toBeGreaterThanOrEqual(2);
+    expect(issues.every(i => i.line !== undefined)).toBe(true);
+    expect(issues.some(i => i.message.includes('sky is blue'))).toBe(true);
+    expect(issues.some(i => i.message.includes('boils at 100C'))).toBe(true);
+    expect(issues.some(i => i.message.includes('moon is made'))).toBe(false);
+  });
+});
