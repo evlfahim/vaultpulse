@@ -28,7 +28,7 @@ function render(r) {
   renderTrend(r.trend, r.trendEntries || []);
   document.querySelectorAll('#queue input[type=checkbox]').forEach(cb => {
     cb.addEventListener('change', async () => {
-      await fetch('/api/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: cb.dataset.id }) });
+      await fetch('/api/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: cb.dataset.id, done: cb.checked }) });
       load();
     });
   });

@@ -83,3 +83,11 @@ export function toggleActionDone(statePath: string, actionId: string): Set<strin
   saveDoneState(statePath, done);
   return done;
 }
+
+export function setActionDone(statePath: string, actionId: string, done: boolean): Set<string> {
+  const doneSet = loadDoneState(statePath);
+  if (done) doneSet.add(actionId);
+  else doneSet.delete(actionId);
+  saveDoneState(statePath, doneSet);
+  return doneSet;
+}

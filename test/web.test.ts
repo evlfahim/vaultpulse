@@ -43,3 +43,20 @@ describe('web dashboard server', () => {
     expect(r.trend.count).toBeGreaterThan(0);
   });
 });
+
+describe('explicit done field', () => {
+  it('sets done=true and done=false explicitly', async () => {
+    const r = await (await fetch(base + '/api/report')).json() as any;
+    const id = r.tidyQueue[0]?.id;
+    if (!id) return;
+    await fetch(base + '/api/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, done: false }) });
+    let after = await (await fetch(base + '/api/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, done: true }) })).json() as any;
+    expect(after.tidyQueue.find((a: any) => a.id === id).done).toBe(true);
+    after = await (await fetch(base + '/api/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, done: false }) })).json() as any;
+    expect(after.tidyQueue.find((a: any) => a.id === id).done).toBe(false);
+  });
+  it('rejects non-boolean done', async () => {
+    const res = await fetch(base + '/api/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'x', done: 'yes' }) });
+    expect(res.status).toBe(400);
+  });
+});

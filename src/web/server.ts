@@ -77,8 +77,10 @@ export function createServer(opts: ServeOptions): http.Server {
         const body = await readBody(req);
         const { id, done } = JSON.parse(body || '{}');
         if (typeof id !== 'string') { res.writeHead(400); res.end('{"error":"id required"}'); return; }
-        const { toggleActionDone } = await import('../core/tidy');
-        toggleActionDone(statePath, id);
+        if (done !== undefined && typeof done !== 'boolean') { res.writeHead(400); res.end('{"error":"done must be a boolean"}'); return; }
+        const { toggleActionDone, setActionDone } = await import('../core/tidy');
+        if (typeof done === 'boolean') setActionDone(statePath, id, done);
+        else toggleActionDone(statePath, id);
         const r = await report();
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(r));

@@ -43,5 +43,5 @@ Core logic lives in src/core (pure TS, zero Obsidian imports). Obsidian plugin w
 - [x] 13. Write README: how to run CLI/dashboard, how to turn it into an Obsidian plugin, architecture diagram
 - [x] 14. Add friendly error handling for missing vault path and EADDRINUSE, plus a proper --help flag with exit code 0
 - [x] 15. Fix package.json bin to point at a built JS entry (or document tsx requirement) and gitignore .vaultpulse/ in fixture vault
-- [ ] 16. Make /api/toggle honor an explicit done field in the request body
+- [x] 16. Make /api/toggle honor an explicit done field in the request body
 - [ ] 17. Tighten the unsourced-claim detector to flag individual sentences/paragraphs instead of whole note bodies
