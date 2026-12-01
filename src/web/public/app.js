@@ -58,3 +58,9 @@ $('refresh').addEventListener('click', async () => {
   load();
 });
 load();
+
+// Live refresh via SSE
+try {
+  const es = new EventSource('/api/events');
+  es.addEventListener('message', () => load());
+} catch (e) { /* SSE unsupported */ }

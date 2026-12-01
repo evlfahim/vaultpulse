@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildReport } from '../cli/main';
 import { loadTrend, appendTrend, trendSummary } from '../core/trend';
+import { watchVault } from '../core/watch';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -34,11 +35,25 @@ export function createServer(opts: ServeOptions): http.Server {
     return r;
   }
 
+  const clients = new Set<import('node:http').ServerResponse>();
+  const watcher = watchVault(vaultPath, {
+    onChange: () => {
+      for (const c of clients) c.write('data: changed\n\n');
+    },
+  });
+
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://localhost');
       const p = url.pathname;
 
+      if (p === '/api/events' && req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+        res.write('data: connected\n\n');
+        clients.add(res);
+        req.on('close', () => clients.delete(res));
+        return;
+      }
       if (p === '/api/report' && req.method === 'GET') {
         const r = await report();
         const trend = loadTrend(trendPath);
@@ -89,6 +104,7 @@ export function createServer(opts: ServeOptions): http.Server {
       res.end(JSON.stringify({ error: String(err) }));
     }
   });
+  server.on('close', () => watcher.close());
   return server;
 }
 

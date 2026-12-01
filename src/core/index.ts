@@ -7,3 +7,4 @@ export * from './tidy';
 export * from './incremental';
 export * from './trend';
 export * from './export';
+export * from './watch';

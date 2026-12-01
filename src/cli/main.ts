@@ -5,6 +5,7 @@ import { detectIssues } from '../core/detectors';
 import { healthScore, severityCounts, categoryScores } from '../core/score';
 import { buildTidyQueue, loadDoneState } from '../core/tidy';
 import { exportTidyQueue } from '../core/export';
+import { watchVault } from '../core/watch';
 import type { VaultReport } from '../core/types';
 
 const SEVERITY_ORDER = ['critical', 'error', 'warning', 'info'] as const;
@@ -14,6 +15,7 @@ function usage(): never {
   console.error('Commands:');
   console.error('  scan <vault> [--json] [--state <file>]   Scan a vault and print score, issues and tidy queue');
   console.error('  export <vault> [--out <file>] [--state <file>]   Write tidy queue as markdown checklist into the vault');
+  console.error('  watch <vault>   Re-scan on file change and print a summary');
   process.exit(2);
 }
 
@@ -67,13 +69,26 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const cmd = args[0];
   if (!cmd || cmd === '--help' || cmd === '-h') usage();
-  if (cmd !== 'scan' && cmd !== 'export') usage();
+  if (cmd !== 'scan' && cmd !== 'export' && cmd !== 'watch') usage();
   const rest = args.slice(1);
   const vault = rest.find(a => !a.startsWith('--'));
   if (!vault) usage();
   const json = rest.includes('--json');
   const stateIdx = rest.indexOf('--state');
   const statePath = stateIdx >= 0 ? rest[stateIdx + 1] : undefined;
+  if (cmd === 'watch') {
+    console.log(`Watching ${path.resolve(vault)} for changes... (Ctrl+C to stop)`);
+    const handle = watchVault(vault, {
+      onChange: async (r) => {
+        const report = await buildReport(vault, statePath);
+        console.log(`\n[${new Date().toLocaleTimeString()}] changed: ${[...r.changed, ...r.added].join(', ') || '(none)'}${r.removed.length ? ' removed: ' + r.removed.join(', ') : ''}`);
+        console.log(`  score ${report.score}/100 — ${report.issues.length} issues, ${report.tidyQueue.length} tidy actions`);
+      },
+    });
+    await handle.scan();
+    process.on('SIGINT', () => { handle.close(); process.exit(0); });
+    return;
+  }
   const report = await buildReport(vault, statePath);
   if (cmd === 'export') {
     const outIdx = rest.indexOf('--out');
