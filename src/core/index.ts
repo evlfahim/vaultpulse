@@ -3,3 +3,4 @@ export * from './frontmatter';
 export * from './scanner';
 export * from './detectors';
 export * from './score';
+export * from './tidy';

@@ -33,7 +33,7 @@ Core logic lives in src/core (pure TS, zero Obsidian imports). Obsidian plugin w
 - [x] 3. Implement scanner: read markdown files, extract links, frontmatter, headings, mtime; unit test with fixtures
 - [x] 4. Implement issue detectors (broken links, orphans, stale notes, missing frontmatter, long notes, dump pages, unsourced claims) with unit tests
 - [x] 5. Implement health score + severity breakdown + category scores; unit test scoring math
-- [ ] 6. Implement tidy queue builder: rank issues into one-click actions with reasons and done-state persistence
+- [x] 6. Implement tidy queue builder: rank issues into one-click actions with reasons and done-state persistence
 - [ ] 7. Implement incremental scan: track file mtimes, re-scan only changed notes; unit test
 - [ ] 8. Implement trend store: append score history to local JSON; unit test
 - [ ] 9. Build CLI: `vaultpulse scan <vault>` prints score, issues, and tidy queue; add smoke test
