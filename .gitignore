@@ -29,3 +29,6 @@ __pycache__/
 .env.*
 !.env.example
 .DS_Store
+
+# local vault state (fixture vault and user vaults)
+.vaultpulse/

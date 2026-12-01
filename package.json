@@ -4,13 +4,14 @@
   "description": "Local-first vault health pulse: graph, stale links and unreviewed notes into a one-click tidy queue",
   "main": "dist/core/index.js",
   "scripts": {
-    "build": "esbuild src/core/index.ts --bundle --platform=node --format=esm --outfile=dist/core/index.js",
+    "build": "esbuild src/core/index.ts --bundle --platform=node --format=esm --outfile=dist/core/index.js && esbuild src/cli/main.ts --bundle --platform=node --format=esm --outfile=dist/cli/main.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "dev": "tsx src/cli/main.ts",
     "typecheck": "tsc --noEmit",
     "scan": "tsx src/cli/main.ts scan",
-    "serve": "tsx src/web/server.ts"
+    "serve": "tsx src/web/server.ts",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +25,6 @@
   },
   "type": "module",
   "bin": {
-    "vaultpulse": "src/cli/main.ts"
+    "vaultpulse": "dist/cli/main.js"
   }
 }

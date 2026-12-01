@@ -1,4 +1,4 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env node
 import path from 'node:path';
 import { stat } from 'node:fs/promises';
 import { scanVault } from '../core/scanner';

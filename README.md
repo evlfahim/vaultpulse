@@ -51,7 +51,7 @@ npx tsx src/cli/main.ts export <path/to/vault>
 npx tsx src/cli/main.ts watch <path/to/vault>
 ```
 
-The CLI is also exposed as a bin (`vaultpulse`) via `package.json`; after `npm link` you can run `vaultpulse scan <vault>` directly.
+The CLI is also exposed as a bin (`vaultpulse`) via `package.json`. Build first (`npm run build`), then `npm link` and run `vaultpulse scan <vault>` directly — the bin points at the bundled `dist/cli/main.js` (plain Node, no tsx needed). Without linking, `npx tsx src/cli/main.ts ...` works from a checkout.
 
 Try it against the bundled fixture vault:
 
