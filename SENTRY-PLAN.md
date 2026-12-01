@@ -40,4 +40,4 @@ Core logic lives in src/core (pure TS, zero Obsidian imports). Obsidian plugin w
 - [x] 10. Build local web dashboard: static page + tiny Node server serving report JSON; verify with curl
 - [x] 11. Add export command: write tidy queue as markdown checklist into vault
 - [x] 12. Add watch mode: re-scan on file change and refresh dashboard
-- [ ] 13. Write README: how to run CLI/dashboard, how to turn it into an Obsidian plugin, architecture diagram
+- [x] 13. Write README: how to run CLI/dashboard, how to turn it into an Obsidian plugin, architecture diagram
